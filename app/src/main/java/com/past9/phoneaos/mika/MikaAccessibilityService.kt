@@ -66,22 +66,27 @@ class MikaAccessibilityService : AccessibilityService() {
         if (processingAutoReply || event.eventType !in setOf(
                 AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED, AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED,
             )) return
-        val sourceId = runCatching {
-            val source = event.source ?: return@runCatching ""
-            try { source.viewIdResourceName.orEmpty() } finally { source.recycle() }
-        }.getOrDefault("")
-        if (sourceId.isBlank()) return
+        val sourceSignal = runCatching {
+            val source = event.source ?: return@runCatching null
+            try {
+                val bounds = Rect().also(source::getBoundsInScreen)
+                SourceSignal(source.viewIdResourceName.orEmpty(), source.text?.toString().orEmpty().ifBlank { source.contentDescription?.toString().orEmpty() }, bounds)
+            } finally { source.recycle() }
+        }.getOrNull() ?: return
+        if (sourceSignal.resourceId.isBlank() || sourceSignal.text.isBlank()) return
         val eventPackage = event.packageName?.toString().orEmpty()
         if (eventPackage.isBlank() || eventPackage == packageName) return
         autoReplyJob?.cancel()
         autoReplyJob = autoReplyScope.launch {
             delay(350)
             processingAutoReply = true
-            try { runCatching { attemptScreenReply(eventPackage, sourceId) } } finally { processingAutoReply = false }
+            try { runCatching { attemptScreenReply(eventPackage, sourceSignal) } } finally { processingAutoReply = false }
         }
     }
 
-    private suspend fun attemptScreenReply(eventPackage: String, changedViewId: String) {
+    private data class SourceSignal(val resourceId: String, val text: String, val bounds: Rect)
+
+    private suspend fun attemptScreenReply(eventPackage: String, signal: SourceSignal) {
         val graph = runCatching { App.graph(applicationContext) }.getOrNull() ?: return
         val settings = graph.settings.state.value
         if (!settings.accessibilityAutoReplyEnabled || !enabled(applicationContext)) return
@@ -91,10 +96,13 @@ class MikaAccessibilityService : AccessibilityService() {
             .getOrDefault(snap.packageName)
         val blocklist = runCatching { Screens.config(this).blocklist }.getOrNull() ?: return
         if (!MikaScreenPolicy.mayAct(blocklist, snap.packageName, label)) return
-        val inputs = snap.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password) }
-        // Only inspect the explicitly configured incoming-message view that generated this event.
-        val eventRules = settings.accessibilityReplyRules.filter { it.incomingMessageViewId == changedViewId }
-        val plan = AccessibilityReplyRules.plan(eventRules, snap.packageName, snap.generation, inputs) ?: return
+        val inputs = snap.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password, n.bounds.toShortString()) }
+        // Bind this event to its exact visible node, even in a scrolling chat list with repeated resource IDs.
+        val changedNodes = snap.nodes.filter { it.resourceId == signal.resourceId && it.text == signal.text && it.bounds == signal.bounds }
+        if (changedNodes.size != 1) return
+        val incomingPath = changedNodes.single().path
+        val eventRules = settings.accessibilityReplyRules.filter { it.incomingMessageViewId == signal.resourceId }
+        val plan = AccessibilityReplyRules.plan(eventRules, snap.packageName, snap.generation, inputs, incomingPath) ?: return
         val observationKey = "${plan.packageName}|${plan.ruleId}"
         val messageDigest = sha256(plan.incomingText)
         val previous = observedScreenMessages.put(observationKey, messageDigest)
@@ -107,8 +115,8 @@ class MikaAccessibilityService : AccessibilityService() {
         delay(350)
         val fresh = snapshot() ?: return
         if (fresh.packageName != plan.packageName) return
-        val freshNodes = fresh.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password) }
-        val currentPlan = AccessibilityReplyRules.plan(eventRules, fresh.packageName, fresh.generation, freshNodes) ?: return
+        val freshNodes = fresh.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password, n.bounds.toShortString()) }
+        val currentPlan = AccessibilityReplyRules.plan(eventRules, fresh.packageName, fresh.generation, freshNodes, incomingPath) ?: return
         if (currentPlan.ruleId != plan.ruleId || currentPlan.incomingText != plan.incomingText || currentPlan.reply != plan.reply) return
         val configuredRule = settings.accessibilityReplyRules.firstOrNull { it.id == currentPlan.ruleId } ?: return
         val verifiedNodes = fresh.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password) }

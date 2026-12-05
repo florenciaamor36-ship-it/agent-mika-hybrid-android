@@ -25,6 +25,9 @@ class AccessibilityReplyRulesTest {
     @Test fun refusesAmbiguousOrUnsafeControlsAndSensitiveText() {
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "chat.app", 7, nodes("Tu código de verificación es 443221")))
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "chat.app", 7, nodes().plus(nodes().first())))
+        val repeatedRows = nodes().plus(nodes().first().copy(path = listOf(0, 4), text = "Hola otra vez"))
+        assertEquals(listOf(0, 2), AccessibilityReplyRules.plan(listOf(rule()), "chat.app", 7, repeatedRows, listOf(0, 1))?.inputPath)
+        assertNull(AccessibilityReplyRules.plan(listOf(rule()), "chat.app", 7, repeatedRows, listOf(0, 4)))
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "chat.app", 7, nodes(inputEnabled = false)))
         val passwordInput = nodes().map { if (it.resourceId.endsWith("composer")) it.copy(password = true) else it }
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "chat.app", 7, passwordInput))

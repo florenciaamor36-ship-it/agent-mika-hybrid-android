@@ -27,6 +27,7 @@ data class AccessibilityReplyNode(
     val editable: Boolean,
     val clickable: Boolean,
     val password: Boolean,
+    val bounds: String = "",
 )
 
 data class AccessibilityReplyPlan(
@@ -80,11 +81,13 @@ object AccessibilityReplyRules {
         packageName: String,
         generation: Long,
         nodes: List<AccessibilityReplyNode>,
+        incomingPath: List<Int>? = null,
     ): AccessibilityReplyPlan? {
         if (packageName.isBlank()) return null
         val candidates = rules.filter { it.enabled && isWellFormed(it) && it.packageName == packageName }
         for (rule in candidates) {
             val incoming = nodes.filter { it.resourceId == rule.incomingMessageViewId && it.text.isNotBlank() && !it.password }
+                .filter { incomingPath == null || it.path == incomingPath }
                 .filter { it.text.contains(rule.keyword, ignoreCase = true) }
             val inputs = nodes.filter { it.resourceId == rule.inputViewId && it.enabled && it.editable && !it.password }
             val sends = nodes.filter { it.resourceId == rule.sendButtonViewId && it.enabled && it.clickable && !it.password }

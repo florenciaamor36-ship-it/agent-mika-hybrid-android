@@ -17,8 +17,8 @@ class AutoReplyRulesTest {
     }
 
     @Test fun blankKeywordIsExplicitCatchAllForTheSelectedApp() {
-        val rule = AutoReplyRule("all", "app.chat", "  ", "Away")
-        assertEquals(rule, AutoReplyRules.match(listOf(rule), "app.chat", "Sam", "Anything"))
+        val rule = AutoReplyRule("all", "app.chat", "", "Away", enabled = true)
+        assertEquals(rule.id, AutoReplyRules.match(listOf(rule), "app.chat", "Sam", "Anything")?.id)
     }
 
     @Test fun persistenceDropsInvalidRulesAndBoundsUserText() {

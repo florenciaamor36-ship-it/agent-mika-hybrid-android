@@ -27,7 +27,7 @@ class AccessibilityReplyRulesTest {
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "com.whatsapp", 7, nodes().plus(nodes().first())))
         val repeatedRows = nodes().plus(nodes().first().copy(path = listOf(0, 4), text = "Hola otra vez"))
         assertEquals(listOf(0, 2), AccessibilityReplyRules.plan(listOf(rule()), "com.whatsapp", 7, repeatedRows, listOf(0, 1))?.inputPath)
-        assertNull(AccessibilityReplyRules.plan(listOf(rule()), "com.whatsapp", 7, repeatedRows, listOf(0, 4)))
+        assertEquals("Hola otra vez", AccessibilityReplyRules.plan(listOf(rule()), "com.whatsapp", 7, repeatedRows, listOf(0, 4))?.incomingText)
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "com.whatsapp", 7, nodes(inputEnabled = false)))
         val passwordInput = nodes().map { if (it.resourceId.endsWith("composer")) it.copy(password = true) else it }
         assertNull(AccessibilityReplyRules.plan(listOf(rule()), "com.whatsapp", 7, passwordInput))

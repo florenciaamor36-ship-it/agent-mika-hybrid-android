@@ -16,9 +16,13 @@ Esto es una base funcional acotada, no la implementación completa de la meta.
 ## Trabajo que falta para completar el objetivo
 
 1. Completar reglas generales de Accesibilidad para apps seleccionadas que no ofrecen respuesta rápida en notificaciones: detección de actividad/ventana, lectura de mensajes entrantes, selector de conversación y respuesta al campo correcto. Debe operar solo con paquetes elegidos, ofrecer controles de pausa/exclusión, evitar responder mensajes propios y registrar estado sin guardar contenido innecesario.
-2. Crear el autopublicador: cola local de borradores con texto y adjuntos, selección explícita de app/cuenta, horario, zona horaria, vista previa, cancelación, detección de éxito y control de duplicados. Solo publicar contenido que la persona haya preparado y programado; nunca reutilizar mensajes o publicar en una cuenta no seleccionada.
+2. Crear el autopublicador: cola local persistente de borradores con texto y adjuntos, selección explícita de app/cuenta, horario, zona horaria, vista previa, cancelación, detección de éxito y control de duplicados. Solo publicar contenido que la persona haya preparado y programado; nunca reutilizar mensajes o publicar en una cuenta no seleccionada.
 3. Para apps incompatibles o pantallas no reconocibles, pausar y pedir intervención; no adivinar botones ni volver a enviar ante un resultado incierto.
 4. Añadir pruebas deterministas para reglas, límites, eventos duplicados, pantallas cambiantes y estados de publicación. Ejecutar CI y luego validar en el teléfono real autorizado. La compilación sola no demuestra compatibilidad con apps externas.
+
+## Contrato inicial de autopublicación
+
+La rama incluye `PublishPlan`, un modelo puro probado para el ciclo borrador → programado → publicación/aprobación/revisión → publicado o fallido. Verifica un paquete objetivo exacto, requiere consentimiento explícito por publicación, exige la app objetivo en primer plano en este primer contrato y no reintenta resultados inciertos. Esto todavía no está conectado a persistencia, interfaz, WorkManager ni al servicio de Accesibilidad: esos son los siguientes pasos, no se presenta como autopublicador operativo.
 
 ## Criterios para darlo por listo
 

@@ -98,6 +98,21 @@ object AccessibilityReplyRules {
         return null
     }
 
+    /** Re-check the exact recipient app, fresh screen generation, and unique post-type controls before send. */
+    fun maySubmit(
+        rule: AccessibilityReplyRule,
+        plan: AccessibilityReplyPlan,
+        packageName: String,
+        generation: Long,
+        nodes: List<AccessibilityReplyNode>,
+    ): Boolean {
+        if (!rule.enabled || !isWellFormed(rule) || plan.ruleId != rule.id || plan.packageName != rule.packageName ||
+            packageName != rule.packageName || generation != plan.generation || plan.reply != rule.reply) return false
+        val inputs = nodes.filter { it.resourceId == rule.inputViewId && it.enabled && it.editable && !it.password && it.text == rule.reply }
+        val sends = nodes.filter { it.resourceId == rule.sendButtonViewId && it.enabled && it.clickable && !it.password }
+        return inputs.size == 1 && inputs.single().path == plan.inputPath && sends.size == 1 && sends.single().path == plan.sendPath
+    }
+
     const val MAX_RULES = 50
     const val MAX_KEYWORD = 160
     const val MAX_REPLY = 500

@@ -46,7 +46,8 @@ class MikaScreenReadTool(private val context: Context) : Tool {
         val lines = shot.nodes.map { n ->
             val kind = when { n.password -> "password field (text hidden)"; n.editable -> "field"; n.clickable -> "button"; n.scrollable -> "list"; else -> "text" }
             val text = if (n.password) "" else n.text.ifBlank { n.hint }
-            "[${n.id}] $kind${if (text.isBlank()) "" else " \"${text.replace('\n',' ').take(140)}\""}"
+            val resource = n.resourceId.takeIf { it.isNotBlank() }?.let { " {resourceId=${it.take(180)}}" }.orEmpty()
+            "[${n.id}] $kind${if (text.isBlank()) "" else " \"${text.replace('\n',' ').take(140)}\""}$resource"
         }
         return buildString {
             append("Visible app: ").append(label).append(" (package ").append(shot.packageName).append("). Generation ").append(shot.generation).append(". Read-only snapshot; IDs expire after any screen change.\n")

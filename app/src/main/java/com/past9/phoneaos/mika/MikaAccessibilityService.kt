@@ -110,6 +110,9 @@ class MikaAccessibilityService : AccessibilityService() {
         val freshNodes = fresh.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password) }
         val currentPlan = AccessibilityReplyRules.plan(eventRules, fresh.packageName, fresh.generation, freshNodes) ?: return
         if (currentPlan.ruleId != plan.ruleId || currentPlan.incomingText != plan.incomingText || currentPlan.reply != plan.reply) return
+        val configuredRule = settings.accessibilityReplyRules.firstOrNull { it.id == currentPlan.ruleId } ?: return
+        val verifiedNodes = fresh.nodes.map { n -> AccessibilityReplyNode(n.resourceId, n.path, n.text, n.enabled, n.editable, n.clickable, n.password) }
+        if (!AccessibilityReplyRules.maySubmit(configuredRule, currentPlan, fresh.packageName, fresh.generation, verifiedNodes)) return
         click(currentPlan.sendPath, currentPlan.generation)
     }
 

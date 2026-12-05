@@ -45,4 +45,17 @@ class AccessibilityReplyRulesTest {
         assertEquals(listOf(0, 3), plan.sendPath)
         assertEquals("Ahora te respondo", plan.reply)
     }
+
+    @Test fun sendRequiresExactTypedTextFreshAppAndUniqueSendButton() {
+        val r = rule()
+        val typed = nodes().map { if (it.resourceId.endsWith("composer")) it.copy(text = r.reply) else it }
+        val plan = AccessibilityReplyRules.plan(listOf(r), "chat.app", 8, typed)!!
+        assertTrue(AccessibilityReplyRules.maySubmit(r, plan, "chat.app", 8, typed))
+        assertFalse(AccessibilityReplyRules.maySubmit(r, plan, "other.app", 8, typed))
+        assertFalse(AccessibilityReplyRules.maySubmit(r, plan, "chat.app", 9, typed))
+        assertFalse(AccessibilityReplyRules.maySubmit(r, plan, "chat.app", 8, nodes()))
+        assertFalse(AccessibilityReplyRules.maySubmit(r, plan, "chat.app", 8, typed.plus(typed.last())))
+        assertFalse(AccessibilityReplyRules.maySubmit(r.copy(enabled = false), plan, "chat.app", 8, typed))
+    }
+}
 }

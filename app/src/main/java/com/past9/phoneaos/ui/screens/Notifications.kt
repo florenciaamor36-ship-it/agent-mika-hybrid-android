@@ -44,9 +44,9 @@ fun NotificationsScreen(
     apps: List<PhoneApp>,
     allowed: Set<String>,
     recent: List<NotificationRow>,
-    autoReplyEnabled: Boolean,
-    autoReplyRules: List<AutoReplyRule>,
     actions: NotificationsActions,
+    autoReplyEnabled: Boolean = false,
+    autoReplyRules: List<AutoReplyRule> = emptyList(),
 ) {
     var query by remember { mutableStateOf("") }
     var addRule by remember { mutableStateOf(false) }

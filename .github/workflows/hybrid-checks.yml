@@ -26,7 +26,7 @@ jobs:
         run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
       - name: Run focused screen safety tests
         run: >-
-          ./gradlew --no-daemon :app:testDebugUnitTest
+          ./gradlew --no-daemon --no-configuration-cache :app:testDebugUnitTest
           --tests com.past9.phoneaos.ScreenBlocklistTest
           --tests com.past9.phoneaos.MikaScreenPolicyTest
           --tests com.past9.phoneaos.ScreenSessionTest.aBankingAppIsRefusedOnEveryWayIn
@@ -38,7 +38,7 @@ jobs:
           --tests com.past9.phoneaos.ProvidersTest
           --tests com.past9.phoneaos.data.AutoReplyRulesTest
       - name: Build debug APK
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug
       - name: Upload personal test APK
         uses: actions/upload-artifact@v4
         with:

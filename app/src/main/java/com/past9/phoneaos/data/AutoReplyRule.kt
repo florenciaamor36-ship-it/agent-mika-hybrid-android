@@ -59,6 +59,12 @@ object AutoReplyRules {
         "otp", "2fa", "two-factor", "two factor", "authentication code", "login code", "sign-in code", "signin code",
         "pin code", "your pin", "card number", "credit card", "debit card", "cvv", "cvc", "bank transfer",
         "wire transfer", "money transfer", "payment confirmation", "payment due", "pix", "boleto", "saldo pendiente",
+        "código de verificación", "codigo de verificacion", "código de seguridad", "codigo de seguridad",
+        "código de acceso", "codigo de acceso", "contraseña", "contrasena", "clave de acceso", "clave de seguridad",
+        "código sms", "codigo sms", "código otp", "codigo otp", "verificación en dos pasos", "verificacion en dos pasos",
+        "transferencia bancaria", "transferencia de dinero", "confirmación de pago", "confirmacion de pago",
+        "pago pendiente", "datos de tarjeta", "número de tarjeta", "numero de tarjeta", "clave bancaria",
+        "pin de tu tarjeta", "código pin", "codigo pin",
     )
 
     const val MAX_RULES = 100

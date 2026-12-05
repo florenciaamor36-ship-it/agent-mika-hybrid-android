@@ -20,7 +20,14 @@ Esto es una base funcional acotada, no la implementación completa de la meta.
 3. Para apps incompatibles o pantallas no reconocibles, pausar y pedir intervención; no adivinar botones ni volver a enviar ante un resultado incierto.
 4. Añadir pruebas deterministas para reglas, límites, eventos duplicados, pantallas cambiantes y estados de publicación. Ejecutar CI y luego validar en el teléfono real autorizado. La compilación sola no demuestra compatibilidad con apps externas.
 
+## Contrato inicial de respuesta por pantalla
+
+Se añadió `AccessibilityReplyRule`, con almacenamiento local separado y apagado por defecto. La política solo produce un plan si coincide el paquete exacto, hay una palabra clave no vacía, se identifican de forma única el nodo de mensaje entrante, el campo editable y el botón de envío, y el texto no parece un código/aviso financiero. Si falta un identificador de vista o hay más de un candidato, no actúa. Incluye pruebas unitarias para esas condiciones.
+
+Esto aún no conecta eventos del servicio de Accesibilidad con la ejecución real ni tiene una interfaz para configurar los IDs específicos de cada app; no es una función disponible para usar todavía. Se deja documentado para que no se confunda una política probada con respuesta automática ya integrada.
+
 ## Contrato inicial de autopublicación
+
 
 La rama incluye `PublishPlan`, un modelo puro probado para el ciclo borrador → programado → publicación/aprobación/revisión → publicado o fallido. Verifica un paquete objetivo exacto, requiere consentimiento explícito por publicación, exige la app objetivo en primer plano en este primer contrato y no reintenta resultados inciertos. Esto todavía no está conectado a persistencia, interfaz, WorkManager ni al servicio de Accesibilidad: esos son los siguientes pasos, no se presenta como autopublicador operativo.
 

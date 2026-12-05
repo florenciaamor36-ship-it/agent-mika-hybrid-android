@@ -68,6 +68,10 @@ data class AgentSettings(
     val autoReplyEnabled: Boolean = false,
     /** User-authored quick-reply rules. Each rule is separately disabled by default. */
     val autoReplyRules: List<AutoReplyRule> = emptyList(),
+    /** Separate, strict accessibility-screen reply opt-in. Off by default, independent from notification replies. */
+    val accessibilityAutoReplyEnabled: Boolean = false,
+    /** Screen replies require app-specific incoming/input/send view IDs; no catch-all rules. */
+    val accessibilityReplyRules: List<AccessibilityReplyRule> = emptyList(),
     /** Browser profiles: separate cookie jars so work and personal accounts both stay signed in. */
     val browserProfiles: List<String> = listOf("Personal"),
     /** Model for the subscription path ("" = the CLI's default). */
@@ -140,6 +144,8 @@ class SettingsStore(context: Context) {
             notifApps = prefs.getStringSet("notifApps", emptySet()) ?: emptySet(),
             autoReplyEnabled = prefs.getBoolean("autoReplyEnabled", false),
             autoReplyRules = AutoReplyRules.decode(prefs.getString("autoReplyRules", null)),
+            accessibilityAutoReplyEnabled = prefs.getBoolean("accessibilityAutoReplyEnabled", false),
+            accessibilityReplyRules = AccessibilityReplyRules.decode(prefs.getString("accessibilityReplyRules", null)),
             browserProfiles = (prefs.getString("browserProfiles", null) ?: "Personal").split("\n").filter { it.isNotBlank() }.ifEmpty { listOf("Personal") },
             subKind = runCatching { SubKind.valueOf(prefs.getString("subKind", "CLAUDE")!!) }.getOrDefault(SubKind.CLAUDE),
             helperRoster = HelperModel.listFrom(prefs.getString(rosterKey(), null)),
@@ -173,6 +179,8 @@ class SettingsStore(context: Context) {
     fun setNotifApp(pkg: String, on: Boolean) = edit { putStringSet("notifApps", (_state.value.notifApps.toMutableSet().apply { if (on) add(pkg) else remove(pkg) })) }
     fun setAutoReplyEnabled(on: Boolean) = edit { putBoolean("autoReplyEnabled", on) }
     fun setAutoReplyRules(rules: List<AutoReplyRule>) = edit { putString("autoReplyRules", AutoReplyRules.encode(rules)) }
+    fun setAccessibilityAutoReplyEnabled(on: Boolean) = edit { putBoolean("accessibilityAutoReplyEnabled", on) }
+    fun setAccessibilityReplyRules(rules: List<AccessibilityReplyRule>) = edit { putString("accessibilityReplyRules", AccessibilityReplyRules.encode(rules)) }
     fun addBrowserProfile(name: String) = edit { putString("browserProfiles", (_state.value.browserProfiles + name.trim()).distinct().joinToString("\n")) }
     fun removeBrowserProfile(name: String) = edit { putString("browserProfiles", _state.value.browserProfiles.filter { it != name }.ifEmpty { listOf("Personal") }.joinToString("\n")) }
     fun setSubModel(m: String) = edit { putString("subModel_" + _state.value.subKind.name, m) }

@@ -20,6 +20,8 @@ class AutoReplyRulesTest {
         val rule = AutoReplyRule("all", "app.chat", "", "Away", enabled = true)
         assertNull(AutoReplyRules.match(listOf(rule), "app.chat", "Your login code", "123456"))
         assertNull(AutoReplyRules.match(listOf(rule), "app.chat", "Payment confirmation", "Transfer received"))
+        assertNull(AutoReplyRules.match(listOf(rule), "app.chat", "", "Tu código de verificación es 123456"))
+        assertNull(AutoReplyRules.match(listOf(rule), "app.chat", "", "Confirmación de pago pendiente"))
         assertEquals("all", AutoReplyRules.match(listOf(rule), "app.chat", "Sam", "Can you call me?")?.id)
     }
 

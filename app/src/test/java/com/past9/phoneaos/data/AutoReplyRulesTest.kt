@@ -16,6 +16,13 @@ class AutoReplyRulesTest {
         assertNull(AutoReplyRules.match(rules, "app.chat", "Sam", "Goodbye"))
     }
 
+    @Test fun securityAndFinancialPromptsNeverMatchEvenCatchAllRules() {
+        val rule = AutoReplyRule("all", "app.chat", "", "Away", enabled = true)
+        assertNull(AutoReplyRules.match(listOf(rule), "app.chat", "Your login code", "123456"))
+        assertNull(AutoReplyRules.match(listOf(rule), "app.chat", "Payment confirmation", "Transfer received"))
+        assertEquals("all", AutoReplyRules.match(listOf(rule), "app.chat", "Sam", "Can you call me?")?.id)
+    }
+
     @Test fun blankKeywordIsExplicitCatchAllForTheSelectedApp() {
         val rule = AutoReplyRule("all", "app.chat", "", "Away", enabled = true)
         assertEquals(rule.id, AutoReplyRules.match(listOf(rule), "app.chat", "Sam", "Anything")?.id)

@@ -40,13 +40,26 @@ object AutoReplyRules {
 
     /** First enabled rule for the exact installed app; blank keyword means any notification from that app. */
     fun match(rules: List<AutoReplyRule>, packageName: String, title: String, text: String): AutoReplyRule? {
-        if (packageName.isBlank()) return null
+        if (packageName.isBlank() || isSensitiveMessage(title, text)) return null
         val haystack = "$title\n$text"
         return rules.firstOrNull { rule ->
             rule.enabled && rule.packageName == packageName && rule.reply.isNotBlank() &&
                 (rule.keyword.isBlank() || haystack.contains(rule.keyword, ignoreCase = true))
         }
     }
+
+    /** Never auto-reply to authentication, account-security, or financial prompts. */
+    fun isSensitiveMessage(title: String, text: String): Boolean {
+        val content = "$title\n$text"
+        return SENSITIVE_TERMS.any { content.contains(it, ignoreCase = true) }
+    }
+
+    private val SENSITIVE_TERMS = listOf(
+        "verification code", "security code", "one-time code", "one time code", "passcode", "password", "passwd",
+        "otp", "2fa", "two-factor", "two factor", "authentication code", "login code", "sign-in code", "signin code",
+        "pin code", "your pin", "card number", "credit card", "debit card", "cvv", "cvc", "bank transfer",
+        "wire transfer", "money transfer", "payment confirmation", "payment due", "pix", "boleto", "saldo pendiente",
+    )
 
     const val MAX_RULES = 100
     const val MAX_KEYWORD = 160

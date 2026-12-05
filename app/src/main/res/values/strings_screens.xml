@@ -371,4 +371,24 @@
     <string name="screen_mika_button">Accessibility permission — off until you enable it</string>
     <string name="screen_mika_enabled">Accessibility permission enabled on this phone</string>
     <string name="mika_accessibility_description">Optional agent control of the visible screen, only after you enable this service in Android Accessibility settings. The agent reads the screen when asked, does not store accessibility events, blocks finance apps, and asks before sensitive actions.</string>
+    <string name="autoreply_title">Automatic replies</string>
+    <string name="autoreply_sub">Rules for apps you chose</string>
+    <string name="autoreply_master">Enable automatic replies</string>
+    <string name="autoreply_master_sub">Off by default. Uses only a saved reply button in a notification.</string>
+    <string name="autoreply_limits">Only apps enabled above can match. Replies are your exact saved text; apps without a notification reply button are skipped. No AI-generated replies.</string>
+    <string name="autoreply_empty">No rules yet. Add one for an app you enabled above.</string>
+    <string name="autoreply_add_rule">Add reply rule</string>
+    <string name="autoreply_pick_apps_first">First enable notification access for at least one app below.</string>
+    <string name="autoreply_delete">Delete rule</string>
+    <string name="autoreply_any_message">Any message</string>
+    <string name="autoreply_keyword">Contains: %1$s</string>
+    <string name="autoreply_new_rule">New reply rule</string>
+    <string name="autoreply_rule_help">Choose an app you enabled below. This rule stays off until you switch it on, and automatic replies stay off until you enable them too.</string>
+    <string name="autoreply_choose_app">Choose app</string>
+    <string name="autoreply_keyword_label">Only if message contains (optional)</string>
+    <string name="autoreply_keyword_help">Leave blank to match any notification from this app.</string>
+    <string name="autoreply_reply_label">Reply text</string>
+    <string name="autoreply_reply_help">This exact text may be sent automatically. Max 500 characters.</string>
+    <string name="autoreply_save">Save rule</string>
+    <string name="autoreply_cancel">Cancel</string>
 </resources>

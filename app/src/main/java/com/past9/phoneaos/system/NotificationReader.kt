@@ -49,6 +49,10 @@ class NotificationReader : NotificationListenerService() {
         if (title.isBlank() && text.isBlank()) return
         val app = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString() }.getOrDefault(sbn.packageName)
         scope.launch {
+            val settings = g.settings.state.value
+            // Auto-reply runs only for a new live event, a user-allowed app, an enabled saved rule,
+            // and a notification that exposes a direct RemoteInput reply action. Never replay on reconnect.
+            if (live) runCatching { AutoResponder.replyIfMatched(this@NotificationReader, sbn, settings) }
             val dao = g.db.notifications()
             // Apps re-post the same notification as it updates; keep one copy per 10 minutes.
             if (dao.dupes(sbn.packageName, title, text, sbn.postTime - 600_000) > 0) return@launch

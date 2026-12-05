@@ -584,10 +584,20 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     val access = remember(backEntry) { androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this@MainActivity).contains(packageName) }
-                    NotificationsScreen(access, apps, settings.notifApps, notifRows, NotificationsActions(
+                    NotificationsScreen(access, apps, settings.notifApps, notifRows, settings.autoReplyEnabled, settings.autoReplyRules, NotificationsActions(
                         onBack = { nav.popBackStack() },
-                        onToggle = { pkg, on -> g.settings.setNotifApp(pkg, on); if (!on) scope.launch { g.db.notifications().forget(pkg) } },
+                        onToggle = { pkg, on ->
+                            g.settings.setNotifApp(pkg, on)
+                            if (!on) {
+                                val rules = settings.autoReplyRules.map { if (it.packageName == pkg) it.copy(enabled = false) else it }
+                                g.settings.setAutoReplyRules(rules)
+                                if (rules.none { it.enabled }) g.settings.setAutoReplyEnabled(false)
+                                scope.launch { g.db.notifications().forget(pkg) }
+                            }
+                        },
                         onGrantAccess = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
+                        onAutoReplyEnabled = { g.settings.setAutoReplyEnabled(it) },
+                        onAutoReplyRules = { g.settings.setAutoReplyRules(it) },
                     ))
                 }
                 composable("recordings?box={box}") { e ->

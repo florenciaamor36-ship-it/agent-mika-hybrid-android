@@ -388,4 +388,24 @@
     <string name="screen_mika_button">Permiso de Accesibilidad: apagado hasta que lo habilites</string>
     <string name="screen_mika_enabled">Permiso de Accesibilidad habilitado en este teléfono</string>
     <string name="mika_accessibility_description">Control opcional de la pantalla visible por el agente, solo si habilitás este servicio en los ajustes de Accesibilidad de Android. El agente lee la pantalla cuando se lo pedís, no guarda eventos, bloquea apps financieras y pide aprobación para acciones sensibles.</string>
+    <string name="autoreply_title">Respuestas automáticas</string>
+    <string name="autoreply_sub">Reglas para las apps que elijas</string>
+    <string name="autoreply_master">Activar respuestas automáticas</string>
+    <string name="autoreply_master_sub">Desactivadas al principio. Usa solo el botón de respuesta de una notificación.</string>
+    <string name="autoreply_limits">Solo se consideran las apps activadas arriba. Envía exactamente el texto guardado; omite apps sin botón de respuesta en la notificación. No genera respuestas con IA.</string>
+    <string name="autoreply_empty">Todavía no hay reglas. Agregá una para una app que hayas activado arriba.</string>
+    <string name="autoreply_add_rule">Agregar regla</string>
+    <string name="autoreply_pick_apps_first">Primero activá las notificaciones de al menos una app abajo.</string>
+    <string name="autoreply_delete">Eliminar regla</string>
+    <string name="autoreply_any_message">Cualquier mensaje</string>
+    <string name="autoreply_keyword">Contiene: %1$s</string>
+    <string name="autoreply_new_rule">Nueva regla de respuesta</string>
+    <string name="autoreply_rule_help">Elegí una app activada abajo. La regla queda apagada hasta que la actives; las respuestas automáticas también deben activarse por separado.</string>
+    <string name="autoreply_choose_app">Elegir app</string>
+    <string name="autoreply_keyword_label">Solo si el mensaje contiene (opcional)</string>
+    <string name="autoreply_keyword_help">Dejalo vacío para responder ante cualquier notificación de esta app.</string>
+    <string name="autoreply_reply_label">Texto de respuesta</string>
+    <string name="autoreply_reply_help">Este texto exacto podría enviarse automáticamente. Máximo 500 caracteres.</string>
+    <string name="autoreply_save">Guardar regla</string>
+    <string name="autoreply_cancel">Cancelar</string>
 </resources>

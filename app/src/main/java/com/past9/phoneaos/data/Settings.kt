@@ -64,6 +64,10 @@ data class AgentSettings(
     val subKind: SubKind = SubKind.CLAUDE,
     /** Apps whose notifications the agent may read (package names). Empty = none. */
     val notifApps: Set<String> = emptySet(),
+    /** Master opt-in for saved notification reply rules. Off on every fresh install. */
+    val autoReplyEnabled: Boolean = false,
+    /** User-authored quick-reply rules. Each rule is separately disabled by default. */
+    val autoReplyRules: List<AutoReplyRule> = emptyList(),
     /** Browser profiles: separate cookie jars so work and personal accounts both stay signed in. */
     val browserProfiles: List<String> = listOf("Personal"),
     /** Model for the subscription path ("" = the CLI's default). */
@@ -134,6 +138,8 @@ class SettingsStore(context: Context) {
             liveEnabled = prefs.getBoolean("liveEnabled", false),
             autoPlayEarphones = prefs.getBoolean("autoPlayEarphones", true),
             notifApps = prefs.getStringSet("notifApps", emptySet()) ?: emptySet(),
+            autoReplyEnabled = prefs.getBoolean("autoReplyEnabled", false),
+            autoReplyRules = AutoReplyRules.decode(prefs.getString("autoReplyRules", null)),
             browserProfiles = (prefs.getString("browserProfiles", null) ?: "Personal").split("\n").filter { it.isNotBlank() }.ifEmpty { listOf("Personal") },
             subKind = runCatching { SubKind.valueOf(prefs.getString("subKind", "CLAUDE")!!) }.getOrDefault(SubKind.CLAUDE),
             helperRoster = HelperModel.listFrom(prefs.getString(rosterKey(), null)),
@@ -165,6 +171,8 @@ class SettingsStore(context: Context) {
     fun setBaseUrl(url: String) = edit { putString("baseUrl", url.trim().trimEnd('/')) }
     fun setAllowHttp(on: Boolean) = edit { putBoolean("allowHttp", on) }
     fun setNotifApp(pkg: String, on: Boolean) = edit { putStringSet("notifApps", (_state.value.notifApps.toMutableSet().apply { if (on) add(pkg) else remove(pkg) })) }
+    fun setAutoReplyEnabled(on: Boolean) = edit { putBoolean("autoReplyEnabled", on) }
+    fun setAutoReplyRules(rules: List<AutoReplyRule>) = edit { putString("autoReplyRules", AutoReplyRules.encode(rules)) }
     fun addBrowserProfile(name: String) = edit { putString("browserProfiles", (_state.value.browserProfiles + name.trim()).distinct().joinToString("\n")) }
     fun removeBrowserProfile(name: String) = edit { putString("browserProfiles", _state.value.browserProfiles.filter { it != name }.ifEmpty { listOf("Personal") }.joinToString("\n")) }
     fun setSubModel(m: String) = edit { putString("subModel_" + _state.value.subKind.name, m) }

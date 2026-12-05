@@ -36,6 +36,7 @@ jobs:
           --tests com.past9.phoneaos.ScreenSessionTest.optedInWalletCanBeOpenedAndInspectedButNeverOperatedByTheAgent
           --tests com.past9.phoneaos.ScreenSessionTest.optedInBinanceCanBeOpenedAndReadButNotOperatedByTheAgent
           --tests com.past9.phoneaos.ProvidersTest
+          --tests com.past9.phoneaos.data.AutoReplyRulesTest
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
       - name: Upload personal test APK

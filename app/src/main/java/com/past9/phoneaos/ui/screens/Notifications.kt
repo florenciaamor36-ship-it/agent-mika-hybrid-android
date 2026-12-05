@@ -14,15 +14,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import com.past9.phoneaos.data.AutoReplyRule
 import com.past9.phoneaos.data.NotificationRow
 import com.past9.phoneaos.ui.AppCard
 import com.past9.phoneaos.ui.SectionHeader
 import com.past9.phoneaos.ui.SubScreen
-import com.past9.phoneaos.ui.relativeTime
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.past9.phoneaos.R
+import java.util.UUID
 
 data class PhoneApp(val pkg: String, val label: String, val icon: ImageBitmap?)
 
@@ -30,12 +33,23 @@ data class NotificationsActions(
     val onBack: () -> Unit = {},
     val onToggle: (String, Boolean) -> Unit = { _, _ -> },
     val onGrantAccess: () -> Unit = {},
+    val onAutoReplyEnabled: (Boolean) -> Unit = {},
+    val onAutoReplyRules: (List<AutoReplyRule>) -> Unit = {},
 )
 
 /** Which apps the agent may read notifications from, and what it has seen. */
 @Composable
-fun NotificationsScreen(access: Boolean, apps: List<PhoneApp>, allowed: Set<String>, recent: List<NotificationRow>, actions: NotificationsActions) {
+fun NotificationsScreen(
+    access: Boolean,
+    apps: List<PhoneApp>,
+    allowed: Set<String>,
+    recent: List<NotificationRow>,
+    autoReplyEnabled: Boolean,
+    autoReplyRules: List<AutoReplyRule>,
+    actions: NotificationsActions,
+) {
     var query by remember { mutableStateOf("") }
+    var addRule by remember { mutableStateOf(false) }
     SubScreen(stringResource(R.string.notif_title), pluralStringResource(R.plurals.notif_sub, allowed.size, allowed.size), actions.onBack) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(start = com.past9.phoneaos.ui.sidePad(16.dp), end = com.past9.phoneaos.ui.sidePad(16.dp), bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
@@ -49,6 +63,53 @@ fun NotificationsScreen(access: Boolean, apps: List<PhoneApp>, allowed: Set<Stri
                     Text(stringResource(R.string.notif_access_body), color = MaterialTheme.colorScheme.onTertiaryContainer, style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = actions.onGrantAccess, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.notif_open_settings)) }
+                }
+            }
+            item {
+                SectionHeader(stringResource(R.string.autoreply_title), stringResource(R.string.autoreply_sub), Modifier.padding(start = 4.dp, top = 8.dp))
+            }
+            item {
+                AppCard(container = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.autoreply_master), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.autoreply_master_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = autoReplyEnabled, onCheckedChange = actions.onAutoReplyEnabled, enabled = access && allowed.isNotEmpty() && autoReplyRules.any { it.enabled })
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.autoreply_limits), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(10.dp))
+                    if (autoReplyRules.isEmpty()) {
+                        Text(stringResource(R.string.autoreply_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        autoReplyRules.forEach { rule ->
+                            val app = apps.firstOrNull { it.pkg == rule.packageName }
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(app?.label ?: rule.packageName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        stringResource(if (rule.keyword.isBlank()) R.string.autoreply_any_message else R.string.autoreply_keyword, rule.keyword),
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(rule.reply, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                                Switch(checked = rule.enabled, onCheckedChange = { enabled ->
+                                    actions.onAutoReplyRules(autoReplyRules.map { if (it.id == rule.id) it.copy(enabled = enabled) else it })
+                                }, enabled = rule.packageName in allowed)
+                                IconButton(onClick = { actions.onAutoReplyRules(autoReplyRules.filterNot { it.id == rule.id }) }) {
+                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.autoreply_delete))
+                                }
+                            }
+                        }
+                    }
+                    val canAdd = access && allowed.isNotEmpty() && autoReplyRules.size < 100
+                    OutlinedButton(onClick = { addRule = true }, enabled = canAdd, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.autoreply_add_rule))
+                    }
+                    if (allowed.isEmpty()) Text(stringResource(R.string.autoreply_pick_apps_first), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (recent.isNotEmpty()) {
@@ -83,4 +144,37 @@ fun NotificationsScreen(access: Boolean, apps: List<PhoneApp>, allowed: Set<Stri
             }
         }
     }
+    if (addRule) AutoReplyRuleDialog(apps.filter { it.pkg in allowed }, onDismiss = { addRule = false }) { pkg, keyword, reply ->
+        val rule = AutoReplyRule(UUID.randomUUID().toString(), pkg, keyword, reply, enabled = false)
+        actions.onAutoReplyRules((autoReplyRules + rule).take(100))
+        addRule = false
+    }
+}
+
+@Composable
+private fun AutoReplyRuleDialog(apps: List<PhoneApp>, onDismiss: () -> Unit, onSave: (String, String, String) -> Unit) {
+    var selectedPackage by remember(apps) { mutableStateOf(apps.firstOrNull()?.pkg.orEmpty()) }
+    var menu by remember { mutableStateOf(false) }
+    var keyword by remember { mutableStateOf("") }
+    var reply by remember { mutableStateOf("") }
+    val selected = apps.firstOrNull { it.pkg == selectedPackage }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.autoreply_new_rule)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.autoreply_rule_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Box {
+                    OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(selected?.label ?: stringResource(R.string.autoreply_choose_app)) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        apps.forEach { app -> DropdownMenuItem(text = { Text(app.label) }, onClick = { selectedPackage = app.pkg; menu = false }) }
+                    }
+                }
+                OutlinedTextField(value = keyword, onValueChange = { keyword = it.take(160) }, label = { Text(stringResource(R.string.autoreply_keyword_label)) }, supportingText = { Text(stringResource(R.string.autoreply_keyword_help)) }, singleLine = true)
+                OutlinedTextField(value = reply, onValueChange = { reply = it.take(500) }, label = { Text(stringResource(R.string.autoreply_reply_label)) }, supportingText = { Text(stringResource(R.string.autoreply_reply_help)) }, minLines = 2, maxLines = 5, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+            }
+        },
+        confirmButton = { TextButton(enabled = selectedPackage.isNotBlank() && reply.isNotBlank(), onClick = { onSave(selectedPackage, keyword.trim(), reply.trim()) }) { Text(stringResource(R.string.autoreply_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.autoreply_cancel)) } },
+    )
 }

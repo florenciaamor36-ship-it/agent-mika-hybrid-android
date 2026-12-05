@@ -22,9 +22,9 @@ Esto es una base funcional acotada, no la implementación completa de la meta.
 
 ## Contrato inicial de respuesta por pantalla
 
-Se añadió `AccessibilityReplyRule`, con almacenamiento local separado y apagado por defecto. La política solo produce un plan si coincide el paquete exacto, hay una palabra clave no vacía, se identifican de forma única el nodo de mensaje entrante, el campo editable y el botón de envío, y el texto no parece un código/aviso financiero. Si falta un identificador de vista o hay más de un candidato, no actúa. Incluye pruebas unitarias para esas condiciones.
+Se añadió `AccessibilityReplyRule`, con almacenamiento local separado y apagado por defecto, una pantalla de configuración avanzada y una conexión inicial al servicio de Accesibilidad. Solo considera eventos de la vista entrante configurada; exige paquete exacto, palabra clave, un único mensaje/campo/botón, campo no-password editable, botón habilitado y texto que no parezca código/aviso financiero. La primera observación de cada conversación se usa solo como referencia, no responde mensajes antiguos; reserva el envío antes de actuar y no reintenta un resultado incierto. Hay pruebas unitarias de la política y se ejecuta CI.
 
-Esto aún no conecta eventos del servicio de Accesibilidad con la ejecución real ni tiene una interfaz para configurar los IDs específicos de cada app; no es una función disponible para usar todavía. Se deja documentado para que no se confunda una política probada con respuesta automática ya integrada.
+La configuración requiere IDs de vistas propios de cada app, por eso no es una solución universal inmediata. Todavía faltan verificar la compilación de este último cambio, validar apps concretas y probar el flujo real en el teléfono. No se debe activar una regla con IDs compartidos por mensajes entrantes/salientes.
 
 ## Contrato inicial de autopublicación
 

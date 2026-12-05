@@ -387,7 +387,7 @@
     <string name="screen_mika_body">Opcional. Android te pide habilitar Accesibilidad manualmente. Al activarlo, el agente puede leer y controlar la app visible; las acciones sensibles requieren tu aprobación. Las apps financieras siguen bloqueadas y las billeteras habilitadas quedan solo lectura. Podés revocar el permiso desde los ajustes de Android.</string>
     <string name="screen_mika_button">Permiso de Accesibilidad: apagado hasta que lo habilites</string>
     <string name="screen_mika_enabled">Permiso de Accesibilidad habilitado en este teléfono</string>
-    <string name="mika_accessibility_description">Control opcional de la pantalla visible por el agente, solo si habilitás este servicio en los ajustes de Accesibilidad de Android. El agente lee la pantalla cuando se lo pedís, no guarda eventos, bloquea apps financieras y pide aprobación para acciones sensibles.</string>
+    <string name="mika_accessibility_description">Control opcional de la pantalla visible, solo después de habilitar este servicio en los ajustes de Accesibilidad de Android. Las respuestas por pantalla quedan apagadas hasta activarlas y configurarlas para una app exacta y sus vistas de mensaje entrante, campo y botón de envío. El servicio no guarda el texto de eventos, bloquea apps financieras y omite avisos sensibles.</string>
     <string name="autoreply_title">Respuestas automáticas</string>
     <string name="autoreply_sub">Reglas para las apps que elijas</string>
     <string name="autoreply_master">Activar respuestas automáticas</string>
@@ -408,4 +408,18 @@
     <string name="autoreply_reply_help">Este texto exacto podría enviarse automáticamente. Máximo 500 caracteres.</string>
     <string name="autoreply_save">Guardar regla</string>
     <string name="autoreply_cancel">Cancelar</string>
+    <string name="screenreply_title">Respuestas por Accesibilidad</string>
+    <string name="screenreply_sub">Alternativa avanzada para apps específicas</string>
+    <string name="screenreply_master">Activar respuestas por pantalla</string>
+    <string name="screenreply_master_sub">Desactivadas al principio; usa solo controles exactos configurados.</string>
+    <string name="screenreply_limits">Requiere habilitar Accesibilidad. Agregá solo el ID de una vista de mensaje entrante que sea exclusivo de mensajes recibidos, además de los IDs exactos del campo y botón de envío de esa app. Se omiten pantallas no compatibles o ambiguas.</string>
+    <string name="screenreply_open_accessibility">Abrir ajustes de Accesibilidad de Android</string>
+    <string name="screenreply_empty">No hay reglas de pantalla configuradas.</string>
+    <string name="screenreply_add_rule">Agregar regla de pantalla</string>
+    <string name="screenreply_keyword">Solo si contiene: %1$s</string>
+    <string name="screenreply_new_rule">Nueva regla por pantalla</string>
+    <string name="screenreply_rule_help">Configuración avanzada. Usá IDs de recursos de esta app; el ID del mensaje entrante debe identificar solo mensajes recibidos. Si la app comparte el ID entre mensajes entrantes y salientes, no la configures. Las reglas nuevas quedan apagadas y también se requiere activar el control general.</string>
+    <string name="screenreply_incoming_id">ID de recurso de vista del mensaje entrante</string>
+    <string name="screenreply_input_id">ID de recurso del campo de respuesta</string>
+    <string name="screenreply_send_id">ID de recurso del botón de envío</string>
 </resources>

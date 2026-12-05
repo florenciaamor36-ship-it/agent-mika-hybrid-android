@@ -370,7 +370,7 @@
     <string name="screen_mika_body">Optional. Android asks you to enable Accessibility access yourself. When enabled, the agent can read and control the visible app screen; sensitive actions need your approval. Finance apps are blocked and opted-in wallets stay read-only. Turn the service off in Android settings to revoke access.</string>
     <string name="screen_mika_button">Accessibility permission — off until you enable it</string>
     <string name="screen_mika_enabled">Accessibility permission enabled on this phone</string>
-    <string name="mika_accessibility_description">Optional agent control of the visible screen, only after you enable this service in Android Accessibility settings. The agent reads the screen when asked, does not store accessibility events, blocks finance apps, and asks before sensitive actions.</string>
+    <string name="mika_accessibility_description">Optional agent control of the visible screen, only after you enable this service in Android Accessibility settings. Screen replies stay off unless separately enabled and configured for an exact app and its incoming-message, input and send controls. The service does not store accessibility event text, blocks finance apps and skips sensitive prompts.</string>
     <string name="autoreply_title">Automatic replies</string>
     <string name="autoreply_sub">Rules for apps you chose</string>
     <string name="autoreply_master">Enable automatic replies</string>
@@ -391,4 +391,18 @@
     <string name="autoreply_reply_help">This exact text may be sent automatically. Max 500 characters.</string>
     <string name="autoreply_save">Save rule</string>
     <string name="autoreply_cancel">Cancel</string>
+    <string name="screenreply_title">Accessibility replies</string>
+    <string name="screenreply_sub">Advanced app-specific fallback</string>
+    <string name="screenreply_master">Enable screen-based replies</string>
+    <string name="screenreply_master_sub">Off by default; uses only exact configured screen controls.</string>
+    <string name="screenreply_limits">Requires Accessibility to be enabled. Add only an incoming-message view ID unique to received messages, plus that app’s exact input and send-button IDs. Unsupported or ambiguous screens are skipped.</string>
+    <string name="screenreply_open_accessibility">Open Android Accessibility settings</string>
+    <string name="screenreply_empty">No screen rules configured.</string>
+    <string name="screenreply_add_rule">Add screen rule</string>
+    <string name="screenreply_keyword">Only if it contains: %1$s</string>
+    <string name="screenreply_new_rule">New screen reply rule</string>
+    <string name="screenreply_rule_help">Advanced setup. Use resource IDs from this exact app; the incoming-message ID must identify received messages only. If the app uses the same ID for incoming and outgoing messages, do not configure it. New rules are off until enabled, and the separate master switch is also required.</string>
+    <string name="screenreply_incoming_id">Incoming-message view resource ID</string>
+    <string name="screenreply_input_id">Reply field resource ID</string>
+    <string name="screenreply_send_id">Send button resource ID</string>
 </resources>

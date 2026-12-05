@@ -584,6 +584,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     val access = remember(backEntry) { androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this@MainActivity).contains(packageName) }
+                    val activityLifecycleState = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsStateWithLifecycle().value
+                    val accessibilityEnabled = remember(backEntry, activityLifecycleState) { com.past9.phoneaos.mika.MikaAccessibilityService.enabled(this@MainActivity) }
                     NotificationsScreen(access, apps, settings.notifApps, notifRows, actions = NotificationsActions(
                         onBack = { nav.popBackStack() },
                         onToggle = { pkg, on ->
@@ -598,7 +600,16 @@ class MainActivity : ComponentActivity() {
                         onGrantAccess = { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } },
                         onAutoReplyEnabled = { g.settings.setAutoReplyEnabled(it) },
                         onAutoReplyRules = { g.settings.setAutoReplyRules(it) },
-                    ), autoReplyEnabled = settings.autoReplyEnabled, autoReplyRules = settings.autoReplyRules)
+                        onAccessibilityAutoReplyEnabled = { g.settings.setAccessibilityAutoReplyEnabled(it) },
+                        onAccessibilityReplyRules = { rules ->
+                            g.settings.setAccessibilityReplyRules(rules)
+                            if (rules.none { it.enabled }) g.settings.setAccessibilityAutoReplyEnabled(false)
+                        },
+                        onOpenAccessibilitySettings = { com.past9.phoneaos.mika.MikaAccessibilityService.openSettings(this@MainActivity) },
+                    ), autoReplyEnabled = settings.autoReplyEnabled, autoReplyRules = settings.autoReplyRules,
+                        accessibilityEnabled = accessibilityEnabled,
+                        accessibilityAutoReplyEnabled = settings.accessibilityAutoReplyEnabled,
+                        accessibilityReplyRules = settings.accessibilityReplyRules)
                 }
                 composable("recordings?box={box}") { e ->
                     com.past9.phoneaos.ui.screens.RecordingsScreen(e.arguments?.getString("box")?.ifBlank { null } ?: "main", onBack = { nav.popBackStack() })

@@ -3,6 +3,8 @@ package com.past9.phoneaos.ui.screens
 import com.past9.phoneaos.ui.relativeTimeL
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -18,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.past9.phoneaos.data.AutoReplyRule
+import com.past9.phoneaos.data.AccessibilityReplyRule
 import com.past9.phoneaos.data.NotificationRow
 import com.past9.phoneaos.ui.AppCard
 import com.past9.phoneaos.ui.SectionHeader
@@ -35,6 +38,9 @@ data class NotificationsActions(
     val onGrantAccess: () -> Unit = {},
     val onAutoReplyEnabled: (Boolean) -> Unit = {},
     val onAutoReplyRules: (List<AutoReplyRule>) -> Unit = {},
+    val onAccessibilityAutoReplyEnabled: (Boolean) -> Unit = {},
+    val onAccessibilityReplyRules: (List<AccessibilityReplyRule>) -> Unit = {},
+    val onOpenAccessibilitySettings: () -> Unit = {},
 )
 
 /** Which apps the agent may read notifications from, and what it has seen. */
@@ -47,9 +53,13 @@ fun NotificationsScreen(
     actions: NotificationsActions,
     autoReplyEnabled: Boolean = false,
     autoReplyRules: List<AutoReplyRule> = emptyList(),
+    accessibilityEnabled: Boolean = false,
+    accessibilityAutoReplyEnabled: Boolean = false,
+    accessibilityReplyRules: List<AccessibilityReplyRule> = emptyList(),
 ) {
     var query by remember { mutableStateOf("") }
     var addRule by remember { mutableStateOf(false) }
+    var addAccessibilityRule by remember { mutableStateOf(false) }
     SubScreen(stringResource(R.string.notif_title), pluralStringResource(R.plurals.notif_sub, allowed.size, allowed.size), actions.onBack) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(start = com.past9.phoneaos.ui.sidePad(16.dp), end = com.past9.phoneaos.ui.sidePad(16.dp), bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
@@ -112,6 +122,48 @@ fun NotificationsScreen(
                     if (allowed.isEmpty()) Text(stringResource(R.string.autoreply_pick_apps_first), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            item { SectionHeader(stringResource(R.string.screenreply_title), stringResource(R.string.screenreply_sub), Modifier.padding(start = 4.dp, top = 8.dp)) }
+            item {
+                AppCard(container = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.screenreply_master), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.screenreply_master_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = accessibilityAutoReplyEnabled, onCheckedChange = actions.onAccessibilityAutoReplyEnabled,
+                            enabled = accessibilityEnabled && accessibilityReplyRules.any { it.enabled })
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.screenreply_limits), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!accessibilityEnabled) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = actions.onOpenAccessibilitySettings, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.screenreply_open_accessibility))
+                        }
+                    }
+                    if (accessibilityReplyRules.isEmpty()) {
+                        Text(stringResource(R.string.screenreply_empty), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else accessibilityReplyRules.forEach { rule ->
+                        val app = apps.firstOrNull { it.pkg == rule.packageName }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(app?.label ?: rule.packageName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.screenreply_keyword, rule.keyword), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(rule.reply, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                            Switch(checked = rule.enabled, onCheckedChange = { on -> actions.onAccessibilityReplyRules(accessibilityReplyRules.map { if (it.id == rule.id) it.copy(enabled = on) else it }) }, enabled = accessibilityEnabled)
+                            IconButton(onClick = { actions.onAccessibilityReplyRules(accessibilityReplyRules.filterNot { it.id == rule.id }) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.autoreply_delete))
+                            }
+                        }
+                    }
+                    OutlinedButton(onClick = { addAccessibilityRule = true }, enabled = accessibilityEnabled && apps.isNotEmpty() && accessibilityReplyRules.size < 50, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.Add, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.screenreply_add_rule))
+                    }
+                }
+            }
             if (recent.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.notif_lately), stringResource(R.string.notif_lately_sub), Modifier.padding(start = 4.dp, top = 6.dp)) }
                 item {
@@ -149,6 +201,50 @@ fun NotificationsScreen(
         actions.onAutoReplyRules((autoReplyRules + rule).take(100))
         addRule = false
     }
+    if (addAccessibilityRule) AccessibilityReplyRuleDialog(apps, onDismiss = { addAccessibilityRule = false }) { pkg, incomingId, inputId, sendId, keyword, reply ->
+        val rule = AccessibilityReplyRule(UUID.randomUUID().toString(), pkg, incomingId, inputId, sendId, keyword, reply, enabled = false)
+        actions.onAccessibilityReplyRules((accessibilityReplyRules + rule).take(50))
+        addAccessibilityRule = false
+    }
+}
+
+@Composable
+private fun AccessibilityReplyRuleDialog(
+    apps: List<PhoneApp>, onDismiss: () -> Unit,
+    onSave: (String, String, String, String, String, String) -> Unit,
+) {
+    var selectedPackage by remember(apps) { mutableStateOf(apps.firstOrNull()?.pkg.orEmpty()) }
+    var menu by remember { mutableStateOf(false) }
+    var incomingId by remember { mutableStateOf("") }
+    var inputId by remember { mutableStateOf("") }
+    var sendId by remember { mutableStateOf("") }
+    var keyword by remember { mutableStateOf("") }
+    var reply by remember { mutableStateOf("") }
+    val selected = apps.firstOrNull { it.pkg == selectedPackage }
+    val valid = selectedPackage.isNotBlank() && incomingId.isNotBlank() && inputId.isNotBlank() && sendId.isNotBlank() &&
+        setOf(incomingId.trim(), inputId.trim(), sendId.trim()).size == 3 && keyword.isNotBlank() && reply.isNotBlank()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.screenreply_new_rule)) },
+        text = {
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text(stringResource(R.string.screenreply_rule_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Box {
+                    OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) { Text(selected?.label ?: stringResource(R.string.autoreply_choose_app)) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        apps.forEach { app -> DropdownMenuItem(text = { Text(app.label) }, onClick = { selectedPackage = app.pkg; menu = false }) }
+                    }
+                }
+                OutlinedTextField(incomingId, { incomingId = it.take(255) }, label = { Text(stringResource(R.string.screenreply_incoming_id)) }, singleLine = true)
+                OutlinedTextField(inputId, { inputId = it.take(255) }, label = { Text(stringResource(R.string.screenreply_input_id)) }, singleLine = true)
+                OutlinedTextField(sendId, { sendId = it.take(255) }, label = { Text(stringResource(R.string.screenreply_send_id)) }, singleLine = true)
+                OutlinedTextField(keyword, { keyword = it.take(160) }, label = { Text(stringResource(R.string.autoreply_keyword_label)) }, singleLine = true)
+                OutlinedTextField(reply, { reply = it.take(500) }, label = { Text(stringResource(R.string.autoreply_reply_label)) }, minLines = 2, maxLines = 4, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences))
+            }
+        },
+        confirmButton = { TextButton(enabled = valid, onClick = { onSave(selectedPackage, incomingId.trim(), inputId.trim(), sendId.trim(), keyword.trim(), reply.trim()) }) { Text(stringResource(R.string.autoreply_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.autoreply_cancel)) } },
+    )
 }
 
 @Composable

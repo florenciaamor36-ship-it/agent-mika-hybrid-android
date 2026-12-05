@@ -70,7 +70,7 @@ object AccessibilityReplyRules {
     }.toString()
 
     fun isWellFormed(r: AccessibilityReplyRule): Boolean =
-        r.id.isNotBlank() && r.packageName.isNotBlank() &&
+        r.id.isNotBlank() && AutoReplyRules.isSupportedPackage(r.packageName) &&
             r.incomingMessageViewId.isNotBlank() && r.inputViewId.isNotBlank() && r.sendButtonViewId.isNotBlank() &&
             setOf(r.incomingMessageViewId, r.inputViewId, r.sendButtonViewId).size == 3 &&
             r.keyword.isNotBlank() && r.reply.isNotBlank() && r.reply.length <= MAX_REPLY

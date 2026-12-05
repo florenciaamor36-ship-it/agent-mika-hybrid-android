@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.past9.phoneaos.data.AutoReplyRule
+import com.past9.phoneaos.data.AutoReplyRules
 import com.past9.phoneaos.data.AccessibilityReplyRule
 import com.past9.phoneaos.data.NotificationRow
 import com.past9.phoneaos.ui.AppCard
@@ -60,6 +61,9 @@ fun NotificationsScreen(
     var query by remember { mutableStateOf("") }
     var addRule by remember { mutableStateOf(false) }
     var addAccessibilityRule by remember { mutableStateOf(false) }
+    val replyApps = apps.filter { AutoReplyRules.isSupportedPackage(it.pkg) }
+    val allowedReplyApps = replyApps.filter { it.pkg in allowed }
+    val screenReplyApps = replyApps.filter { it.pkg == "com.whatsapp" || it.pkg == "com.whatsapp.w4b" }
     SubScreen(stringResource(R.string.notif_title), pluralStringResource(R.plurals.notif_sub, allowed.size, allowed.size), actions.onBack) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(start = com.past9.phoneaos.ui.sidePad(16.dp), end = com.past9.phoneaos.ui.sidePad(16.dp), bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
@@ -85,7 +89,7 @@ fun NotificationsScreen(
                             Text(stringResource(R.string.autoreply_master), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(R.string.autoreply_master_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(checked = autoReplyEnabled, onCheckedChange = actions.onAutoReplyEnabled, enabled = access && allowed.isNotEmpty() && autoReplyRules.any { it.enabled })
+                        Switch(checked = autoReplyEnabled, onCheckedChange = actions.onAutoReplyEnabled, enabled = access && allowedReplyApps.isNotEmpty() && autoReplyRules.any { it.enabled && it.packageName in allowed })
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.autoreply_limits), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -106,14 +110,14 @@ fun NotificationsScreen(
                                 }
                                 Switch(checked = rule.enabled, onCheckedChange = { enabled ->
                                     actions.onAutoReplyRules(autoReplyRules.map { if (it.id == rule.id) it.copy(enabled = enabled) else it })
-                                }, enabled = rule.packageName in allowed)
+                                }, enabled = rule.packageName in allowed && AutoReplyRules.isSupportedPackage(rule.packageName))
                                 IconButton(onClick = { actions.onAutoReplyRules(autoReplyRules.filterNot { it.id == rule.id }) }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.autoreply_delete))
                                 }
                             }
                         }
                     }
-                    val canAdd = access && allowed.isNotEmpty() && autoReplyRules.size < 100
+                    val canAdd = access && allowedReplyApps.isNotEmpty() && autoReplyRules.size < 100
                     OutlinedButton(onClick = { addRule = true }, enabled = canAdd, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
@@ -157,7 +161,7 @@ fun NotificationsScreen(
                             }
                         }
                     }
-                    OutlinedButton(onClick = { addAccessibilityRule = true }, enabled = accessibilityEnabled && apps.isNotEmpty() && accessibilityReplyRules.size < 50, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { addAccessibilityRule = true }, enabled = accessibilityEnabled && screenReplyApps.isNotEmpty() && accessibilityReplyRules.size < 50, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.screenreply_add_rule))
@@ -196,12 +200,12 @@ fun NotificationsScreen(
             }
         }
     }
-    if (addRule) AutoReplyRuleDialog(apps.filter { it.pkg in allowed }, onDismiss = { addRule = false }) { pkg, keyword, reply ->
+    if (addRule) AutoReplyRuleDialog(allowedReplyApps, onDismiss = { addRule = false }) { pkg, keyword, reply ->
         val rule = AutoReplyRule(UUID.randomUUID().toString(), pkg, keyword, reply, enabled = false)
         actions.onAutoReplyRules((autoReplyRules + rule).take(100))
         addRule = false
     }
-    if (addAccessibilityRule) AccessibilityReplyRuleDialog(apps, onDismiss = { addAccessibilityRule = false }) { pkg, incomingId, inputId, sendId, keyword, reply ->
+    if (addAccessibilityRule) AccessibilityReplyRuleDialog(screenReplyApps, onDismiss = { addAccessibilityRule = false }) { pkg, incomingId, inputId, sendId, keyword, reply ->
         val rule = AccessibilityReplyRule(UUID.randomUUID().toString(), pkg, incomingId, inputId, sendId, keyword, reply, enabled = false)
         actions.onAccessibilityReplyRules((accessibilityReplyRules + rule).take(50))
         addAccessibilityRule = false

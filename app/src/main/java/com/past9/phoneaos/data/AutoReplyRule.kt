@@ -14,6 +14,10 @@ data class AutoReplyRule(
 
 /** Pure rule matching is kept separate from Android notification APIs so it can be unit-tested. */
 object AutoReplyRules {
+    /** Screen and notification auto-replies are deliberately limited to the two WhatsApp apps. */
+    val SUPPORTED_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
+    fun isSupportedPackage(packageName: String): Boolean = packageName in SUPPORTED_PACKAGES
+
     fun decode(raw: String?): List<AutoReplyRule> = runCatching {
         val array = JSONArray(raw ?: "[]")
         (0 until array.length()).mapNotNull { i ->
@@ -21,14 +25,14 @@ object AutoReplyRules {
             val id = o.optString("id").trim()
             val pkg = o.optString("packageName").trim()
             val reply = o.optString("reply").trim()
-            if (id.isBlank() || pkg.isBlank() || reply.isBlank()) return@mapNotNull null
+            if (id.isBlank() || !isSupportedPackage(pkg) || reply.isBlank()) return@mapNotNull null
             AutoReplyRule(id, pkg, o.optString("keyword").trim(), reply.take(MAX_REPLY), o.optBoolean("enabled", false))
         }.take(MAX_RULES)
     }.getOrDefault(emptyList())
 
     fun encode(rules: List<AutoReplyRule>): String = JSONArray().apply {
         rules.take(MAX_RULES).forEach { rule ->
-            if (rule.id.isBlank() || rule.packageName.isBlank() || rule.reply.isBlank()) return@forEach
+            if (rule.id.isBlank() || !isSupportedPackage(rule.packageName) || rule.reply.isBlank()) return@forEach
             put(JSONObject()
                 .put("id", rule.id.take(80))
                 .put("packageName", rule.packageName.take(255))
@@ -40,7 +44,7 @@ object AutoReplyRules {
 
     /** First enabled rule for the exact installed app; blank keyword means any notification from that app. */
     fun match(rules: List<AutoReplyRule>, packageName: String, title: String, text: String): AutoReplyRule? {
-        if (packageName.isBlank() || isSensitiveMessage(title, text)) return null
+        if (!isSupportedPackage(packageName) || isSensitiveMessage(title, text)) return null
         val haystack = "$title\n$text"
         return rules.firstOrNull { rule ->
             rule.enabled && rule.packageName == packageName && rule.reply.isNotBlank() &&

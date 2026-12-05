@@ -61,4 +61,3 @@ class AccessibilityReplyRulesTest {
         assertFalse(AccessibilityReplyRules.maySubmit(r.copy(enabled = false), plan, "chat.app", 8, typed))
     }
 }
-}

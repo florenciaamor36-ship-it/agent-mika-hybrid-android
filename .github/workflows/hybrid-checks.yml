@@ -39,14 +39,6 @@ jobs:
           --tests com.past9.phoneaos.data.AutoReplyRulesTest
           --tests com.past9.phoneaos.data.PublishPlanTest
           --tests com.past9.phoneaos.data.AccessibilityReplyRulesTest
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug
-      - name: Upload personal test APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: agent-mika-hybrid-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 5
       - name: Print exact safety-test failures
         if: always()
         run: |
@@ -63,3 +55,26 @@ jobs:
                           if node.text: print(node.text[:1800] + "\n...\n" + node.text[-900:])
           print(f"Safety test failures reported: {failures}")
           PY
+
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - name: Install Android API 37 SDK
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --no-configuration-cache :app:assembleDebug
+      - name: Upload personal test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-mika-hybrid-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 5
